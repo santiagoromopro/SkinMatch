@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkinMatch — Find your skin's perfect match</title>
+  <meta name="description" content="SkinMatch: la cosmética adecuada para tu piel, y no tu piel adaptándose a la cosmética. Diagnóstico personalizado, rutina AM/PM y compatibilidad de ingredientes.">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <!-- =====================================================================
+       CABECERA PRINCIPAL
+       ===================================================================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#inicio" class="brand" aria-label="SkinMatch Inicio">
+        <img src="./assets/logo-mark.svg" alt="" class="brand-mark" width="36" height="36">
+        <span class="brand-text">
+          <span class="brand-name">SkinMatch</span>
+          <span class="brand-tagline">Find your skin's perfect match</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Navegación principal">
+        <a href="#inicio" class="nav-link" data-view-link="inicio">Inicio</a>
+        <a href="#diagnostico" class="nav-link" data-view-link="diagnostico">Diagnóstico</a>
+        <a href="#rutina" class="nav-link" data-view-link="rutina">Mi Rutina</a>
+        <a href="#suscripcion" class="nav-link" data-view-link="suscripcion">Evoluciona</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#diagnostico" class="btn btn-primary btn-sm header-cta-desktop">Haz tu diagnóstico</a>
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-expanded="false" aria-controls="main-nav">
+          Menú
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================================================================
+         VISTA 1: INICIO (LANDING DE CAPTACIÓN Y PROPUESTA DE VALOR)
+         =================================================================== -->
+    <section id="view-inicio" class="view is-active" aria-labelledby="hero-title">
+      <!-- HERO -->
+      <div class="hero">
+        <div class="container hero-grid">
+          <div>
+            <span class="eyebrow">Beauty-Tech · Inteligencia Cosmética</span>
+            <p class="hero-slogan">SkinMatch – Find your skin's perfect match</p>
+            <h1 id="hero-title">La cosmética adecuada para tu piel, y no tu piel adaptándose a la cosmética</h1>
+            <p class="hero-positioning">
+              <strong>No vendemos más cosméticos.</strong> Ayudamos a cada persona a encontrar los cosméticos que realmente necesita, con ingredientes compatibles entre sí y una rutina que evoluciona con su piel.
+            </p>
+            <div class="hero-actions">
+              <a href="#diagnostico" class="btn btn-primary btn-lg">Haz tu diagnóstico en 2 minutos</a>
+              <a href="#como-funciona" class="btn btn-secondary btn-lg" id="scroll-how-btn">Cómo funciona</a>
+            </div>
+            <div class="hero-trust">
+              <span>✓ Diagnóstico gratuito</span>
+              <span>✓ Semáforo de compatibilidad de activos</span>
+              <span>✓ Privacidad local en el navegador</span>
+            </div>
+          </div>
+
+          <!-- Tarjeta editorial de vista previa clínica -->
+          <aside class="hero-preview" aria-label="Ejemplo de diagnóstico SkinMatch">
+            <div class="hero-preview-top">
+              <div>
+                <span class="preview-label">Perfil clínico · Ejemplo</span>
+                <h3 style="margin: 4px 0 0; font-size: 1.15rem;">Laura · Piel mixta reactiva</h3>
+              </div>
+              <span class="pill pill--green">● 0 conflictos</span>
+            </div>
+
+            <div class="chip-row" style="margin-top: 0;">
+              <span class="pill pill--sage">Imperfecciones</span>
+              <span class="pill pill--terra">Sensibilidad estacional</span>
+              <span class="pill pill--neutral">Sin perfume</span>
+            </div>
+
+            <div class="preview-routine-mini">
+              <div class="preview-step">
+                <div>
+                  <strong>1. Espuma Micelar Barrera Calmante</strong>
+                  <small>Mañana y Noche · Pantenol + Centella</small>
+                </div>
+                <span>11,50 €</span>
+              </div>
+              <div class="preview-step">
+                <div>
+                  <strong>2. Tratamiento Ácido Azelaico 10 %</strong>
+                  <small>Solo Noche · Imperfecciones + Rojeces</small>
+                </div>
+                <span>13,90 €</span>
+              </div>
+              <div class="preview-step">
+                <div>
+                  <strong>3. Crema Barrera Ceramidas + Pantenol</strong>
+                  <small>Mañana y Noche · Reparación ligera</small>
+                </div>
+                <span>13,90 €</span>
+              </div>
+              <div class="preview-step">
+                <div>
+                  <strong>4. Protector Solar Calmante SPF 50+</strong>
+                  <small>Mañana · Alta tolerancia diaria</small>
+                </div>
+                <span>14,50 €</span>
+              </div>
+            </div>
+
+            <div class="preview-footer">
+              <div>
+                <span class="muted" style="display: block; font-size: 0.78rem;">Pack personalizado (4 pasos)</span>
+                <strong style="font-size: 1.1rem;">53,80 €</strong>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" data-load-laura="rutina">
+                Ver rutina completa →
+              </button>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- SECCIÓN: EL PROBLEMA + DATOS DE MERCADO + CASO LAURA -->
+      <div class="section section--sand">
+        <div class="container">
+          <div class="section-header">
+            <span class="eyebrow eyebrow--terra">El problema real</span>
+            <h2>Demasiadas promesas virales, poca claridad sobre qué tolera tu piel</h2>
+            <p class="lead">
+              El mercado ofrece miles de referencias, pero la decisión de compra sigue siendo fragmentada: se acumulan productos sin verificar si sus ingredientes se potencian o dañan la barrera cutánea.
+            </p>
+          </div>
+
+          <div class="grid-2">
+            <article class="card stat-card">
+              <div>
+                <div class="stat-number">97 %</div>
+                <h3>Personalización percibida como esencial</h3>
+                <p>
+                  El <strong>97 %</strong> de las consumidoras encuestadas considera relevantes las recomendaciones de productos adaptadas a sus preocupaciones cutáneas específicas.
+                </p>
+              </div>
+              <span class="stat-source">Fuente: The Benchmarking Company, 2024</span>
+            </article>
+
+            <article class="card stat-card stat-card--terra">
+              <div>
+                <div class="stat-number">47 %</div>
+                <h3>Eficacia demostrable por encima del ruido</h3>
+                <p>
+                  El <strong>47 %</strong> de los compradores de cuidado de la piel sitúa la eficacia y los resultados demostrables como su principal criterio de compra.
+                </p>
+              </div>
+              <span class="stat-source">Fuente: YouGov Reino Unido, 2025</span>
+            </article>
+          </div>
+
+          <!-- Caso real ilustrativo: Laura -->
+          <article class="laura-case">
+            <div>
+              <span class="eyebrow eyebrow--terra" style="margin-bottom: 10px;">Caso representativo</span>
+              <h3>Laura, 29 años: el síndrome del estante lleno</h3>
+              <div class="laura-tags">
+                <span class="pill pill--neutral">Piel mixta</span>
+                <span class="pill pill--neutral">Imperfecciones recurrentes</span>
+                <span class="pill pill--neutral">Sensibilidad estacional</span>
+              </div>
+              <p>
+                Laura compra cada mes productos virales recomendados en redes sociales —un tónico exfoliante potente, vitamina C pura y un retinol sin pauta— esperando frenar sus brotes. Al mezclarlos sin saber si sus ingredientes combinan bien, acaba irritando su barrera cutánea: aparecen rojeces con el cambio de estación, gasta más de 120 € en botes a medias y abandona la rutina por frustración.
+              </p>
+            </div>
+            <div class="laura-action-box">
+              <h4>¿Cómo resuelve SkinMatch el caso de Laura?</h4>
+              <p class="muted" style="margin-bottom: 14px;">
+                Elimina duplicidades, separa los activos con rigor clínico y construye un pack coherente de ~55 € que respeta su sensibilidad.
+              </p>
+              <button type="button" class="btn btn-terra btn-block" data-load-laura="diagnostico">
+                Probar el caso de Laura en el prototipo
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- SECCIÓN: CÓMO FUNCIONA EN 4 PASOS -->
+      <div class="section" id="como-funciona">
+        <div class="container">
+          <div class="section-header section-header--center">
+            <span class="eyebrow">Metodología SkinMatch</span>
+            <h2>Cómo funciona en 4 pasos claros</h2>
+            <p class="lead">
+              Tecnología orientada a simplificar el cuidado de la piel con criterios dermatológicos comprensibles.
+            </p>
+          </div>
+
+          <div class="grid-4">
+            <article class="card step-card">
+              <span class="step-num">01</span>
+              <h3>Conoce tu piel</h3>
+              <p>Responde en 2 minutos sobre tu tipo de piel, preocupaciones, entorno, hábitos y presupuesto. Si quieres, añade una foto 100 % privada en tu navegador.</p>
+            </article>
+
+            <article class="card step-card">
+              <span class="step-num">02</span>
+              <h3>Inteligencia artificial personalizada</h3>
+              <p>Nuestro motor genera tu Perfil Cutáneo, selecciona los activos con respaldo para tu caso y señala qué ingredientes conviene vigilar.</p>
+            </article>
+
+            <article class="card step-card">
+              <span class="step-num">03</span>
+              <h3>Crea tu rutina ideal</h3>
+              <p>Recibe tu pauta de Mañana y Noche con Semáforo de Compatibilidad de ingredientes, explicación de cada producto y simulador transparente en euros.</p>
+            </article>
+
+            <article class="card step-card">
+              <span class="step-num">04</span>
+              <h3>Evoluciona contigo</h3>
+              <p>Con el plan mensual (9,90 €/mes), registra la evolución de tu piel, reajusta tu rutina ante cambios de clima o estrés y recibe avisos de reposición.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECCIÓN: COMPARATIVA TRADICIONAL VS SKINMATCH -->
+      <div class="section section--surface">
+        <div class="container">
+          <div class="section-header section-header--center">
+            <span class="eyebrow">Cambio de modelo</span>
+            <h2>Compra cosmética tradicional vs. experiencia integral SkinMatch</h2>
+          </div>
+
+          <div class="compare-grid">
+            <article class="compare-card compare-card--old">
+              <span class="pill pill--neutral">Compra fragmentada tradicional</span>
+              <h3 style="margin-top: 12px;">Prueba, error y exceso de productos</h3>
+              <ul class="compare-list">
+                <li>
+                  <span class="compare-icon compare-icon--no">✕</span>
+                  <span><strong>Elección por tendencias:</strong> se compran productos sueltos vistos en redes sin diagnóstico previo.</span>
+                </li>
+                <li>
+                  <span class="compare-icon compare-icon--no">✕</span>
+                  <span><strong>Riesgo de irritación:</strong> se solapan retinoides, ácidos exfoliantes o vitamina C sin conocer su compatibilidad.</span>
+                </li>
+                <li>
+                  <span class="compare-icon compare-icon--no">✕</span>
+                  <span><strong>Desperdicio económico:</strong> botes olvidados en el baño que no encajan con tu tipo de piel.</span>
+                </li>
+                <li>
+                  <span class="compare-icon compare-icon--no">✕</span>
+                  <span><strong>Sin seguimiento:</strong> cuando cambia la estación o aparece un brote, vuelves a empezar desde cero.</span>
+                </li>
+              </ul>
+            </article>
+
+            <article class="compare-card compare-card--new">
+              <span class="pill pill--green">Experiencia SkinMatch</span>
+              <h3 style="margin-top: 12px;">Claridad clínica, compatibilidad y evolución</h3>
+              <ul class="compare-list">
+                <li>
+                  <span class="compare-icon compare-icon--yes">✓</span>
+                  <span><strong>Diagnóstico estructurado:</strong> recomendaciones calibradas a tu piel, hábitos, entorno y presupuesto.</span>
+                </li>
+                <li>
+                  <span class="compare-icon compare-icon--yes">✓</span>
+                  <span><strong>Semáforo de compatibilidad:</strong> separación automática Mañana/Noche y verificador de lo que ya tienes en casa.</span>
+                </li>
+                <li>
+                  <span class="compare-icon compare-icon--yes">✓</span>
+                  <span><strong>Pack curado sin exceso (~55 €):</strong> compras solo los pasos necesarios y puedes desmarcar lo que ya posees.</span>
+                </li>
+                <li>
+                  <span class="compare-icon compare-icon--yes">✓</span>
+                  <span><strong>Acompañamiento continuo:</strong> panel de evolución, alertas de reposición y reajustes estacionales.</span>
+                </li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECCIÓN: SUSCRIPCIÓN 9,90 €/MES -->
+      <div class="section">
+        <div class="container">
+          <div class="sub-banner">
+            <div>
+              <span class="pill" style="background: rgba(255,255,255,0.16); color: #FAF7F2; margin-bottom: 14px;">
+                Suscripción SkinMatch · Evoluciona contigo
+              </span>
+              <h2>Tu piel cambia con el clima, el estrés y el paso del tiempo. Tu rutina también.</h2>
+              <p class="lead" style="margin-bottom: 20px;">
+                El acompañamiento continuo convierte un buen diagnóstico puntual en resultados sostenibles durante todo el año, evitando recaídas y compras impulsivas.
+              </p>
+              <div class="hero-actions">
+                <a href="#suscripcion" class="btn btn-terra">Explorar demo del panel</a>
+                <a href="#diagnostico" class="btn btn-secondary">Empezar diagnóstico gratis</a>
+              </div>
+            </div>
+
+            <div class="sub-price-box">
+              <span class="muted" style="color: rgba(250,247,242,0.75); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.76rem; font-weight: 600;">
+                Plan mensual flexible
+              </span>
+              <div class="sub-price">9,90 € <span>/ mes</span></div>
+              <ul class="sub-perks">
+                <li><span>✓</span> <span>Seguimiento de evolución de tu piel con histórico visual.</span></li>
+                <li><span>✓</span> <span>Actualización instantánea de rutinas ante cambios de estación, clima o sensibilidad puntual.</span></li>
+                <li><span>✓</span> <span>Avisos inteligentes de reposición antes de que se agote cada producto.</span></li>
+                <li><span>✓</span> <span>Sin permanencia: actívala o páusala cuando quieras.</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CIERRE -->
+      <div class="section section--sand closing-cta">
+        <div class="container">
+          <span class="eyebrow">SkinMatch · Beauty-Tech</span>
+          <h2>Tu piel es única. Tu rutina también debería serlo.</h2>
+          <p class="lead" style="max-width: 580px; margin: 0 auto 26px;">
+            Descubre en menos de 2 minutos qué activos encajan contigo y construye una pauta de mañana y noche sin conflictos.
+          </p>
+          <a href="#diagnostico" class="btn btn-primary btn-lg">Haz tu diagnóstico en 2 minutos</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VISTA 2: DIAGNÓSTICO (PASO 1 Y 2: CUESTIONARIO + PERFIL CUTÁNEO)
+         =================================================================== -->
+    <section id="view-diagnostico" class="view" aria-labelledby="diag-title">
+      <div class="section">
+        <div class="container wizard-shell">
+          <div class="wizard-topbar">
+            <div>
+              <span class="eyebrow" style="margin-bottom: 8px;">Paso 1 y 2 · Conoce tu piel</span>
+              <h1 id="diag-title" style="font-size: clamp(1.75rem, 3.2vw, 2.35rem); margin-bottom: 0;">Diagnóstico Cutáneo SkinMatch</h1>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" data-load-laura="diagnostico">
+              Cargar ejemplo: Laura (29 años)
+            </button>
+          </div>
+
+          <!-- Contenedor dinámico del asistente paso a paso -->
+          <div id="wizard-container"></div>
+
+          <!-- Contenedor dinámico del Perfil Cutáneo generado -->
+          <div id="profile-result-container" style="display: none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VISTA 3: RUTINA IDEAL + SEMÁFORO + SIMULADOR + VALIDACIÓN PILOTO
+         =================================================================== -->
+    <section id="view-rutina" class="view" aria-labelledby="rutina-title">
+      <div class="section">
+        <div class="container">
+          <div id="routine-demo-banner"></div>
+
+          <div class="wizard-topbar" style="margin-bottom: 10px;">
+            <div>
+              <span class="eyebrow" style="margin-bottom: 8px;">Paso 3 · Rutina personalizada</span>
+              <h1 id="rutina-title" style="font-size: clamp(1.8rem, 3.3vw, 2.45rem); margin-bottom: 6px;">Tu Rutina Ideal: Mañana y Noche</h1>
+              <p class="muted" id="routine-profile-subtitle"></p>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <a href="#diagnostico" class="btn btn-secondary btn-sm">Editar diagnóstico</a>
+              <a href="#suscripcion" class="btn btn-ghost btn-sm">Ver panel Evoluciona →</a>
+            </div>
+          </div>
+
+          <!-- Rutina AM y PM -->
+          <div class="routine-columns" id="routine-columns"></div>
+
+          <!-- Semáforo de Compatibilidad + Verificador "Lo que ya tengo en casa" -->
+          <div class="grid-2" style="margin-top: 34px; align-items: start;">
+            <article class="card" id="routine-compat-audit"></article>
+            <article class="card" id="home-compat-checker"></article>
+          </div>
+
+          <!-- Simulador de Compra en euros -->
+          <div class="card" style="margin-top: 34px;" id="checkout-simulator"></div>
+
+          <!-- Cuestionario de Validación Piloto -->
+          <div class="card card--sand" style="margin-top: 34px;" id="pilot-validation-card"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VISTA 4: PANEL EVOLUCIONA CONTIGO (SUSCRIPCIÓN 9,90 €/MES)
+         =================================================================== -->
+    <section id="view-suscripcion" class="view" aria-labelledby="sub-dash-title">
+      <div class="section">
+        <div class="container">
+          <div class="dashboard-status">
+            <div>
+              <span class="pill" style="background: rgba(255,255,255,0.16); color: #FFFFFF; margin-bottom: 10px;">
+                Paso 4 · Área de cliente (Demo interactiva)
+              </span>
+              <h1 id="sub-dash-title" style="color: #FFFFFF; font-size: clamp(1.75rem, 3vw, 2.3rem); margin-bottom: 6px;">
+                Panel «Evoluciona contigo»
+              </h1>
+              <p id="dashboard-profile-meta" style="margin-bottom: 0;"></p>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-family: var(--font-serif); font-size: 1.85rem; line-height: 1.1;">9,90 € / mes</div>
+              <small style="opacity: 0.85;">Seguimiento IA · Reajustes · Reposición</small>
+            </div>
+          </div>
+
+          <div class="grid-2" style="align-items: start;">
+            <!-- Calendario de reposición -->
+            <article class="card" id="replenishment-panel"></article>
+
+            <!-- Gráfica SVG + registro rápido de evolución -->
+            <article class="card" id="evolution-tracker-panel"></article>
+          </div>
+
+          <!-- Reajuste inteligente de rutina -->
+          <article class="card" style="margin-top: 26px;" id="routine-recalibrator-panel"></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VISTA 5: DOSSIER DEL PROYECTO (MÁSTER EN MARKETING DIGITAL)
+         =================================================================== -->
+    <section id="view-dossier" class="view" aria-labelledby="dossier-title">
+      <div class="section">
+        <div class="container">
+          <div class="wizard-topbar">
+            <div>
+              <span class="eyebrow eyebrow--terra" style="margin-bottom: 8px;">Documentación académica · Tribunal del Máster</span>
+              <h1 id="dossier-title" style="font-size: clamp(1.85rem, 3.3vw, 2.5rem); margin-bottom: 6px;">
+                Dossier Ejecutivo: SkinMatch
+              </h1>
+              <p class="lead" style="margin-bottom: 0;">
+                Startup tecnológica de <em>beauty-tech</em> enfocada en diagnóstico personalizado, compatibilidad de activos y retención por suscripción.
+              </p>
+            </div>
+            <a href="#inicio" class="btn btn-secondary btn-sm">← Volver a la web pública</a>
+          </div>
+
+          <!-- KPIs clave del modelo de negocio -->
+          <div class="kpi-strip">
+            <div class="kpi-card">
+              <div class="kpi-value">55 €</div>
+              <div class="kpi-label">Ticket medio objetivo del pack personalizado</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value">9,90 €/mes</div>
+              <div class="kpi-label">Suscripción recurrente «Evoluciona contigo»</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value">120.000 €</div>
+              <div class="kpi-label">Ronda semilla solicitada (15 % equity)</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value">850.000 €</div>
+              <div class="kpi-label">Facturación estimada Año 3</div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="align-items: start;">
+            <!-- Modelo de negocio y financiación -->
+            <article class="card">
+              <h3>Modelo de negocio y estructura financiera</h3>
+              <p>
+                SkinMatch adopta un modelo híbrido <strong>producto + suscripción SaaS de acompañamiento</strong> que elimina el principal freno del sector cosmético online (miedo a equivocarse y mezclar ingredientes incompatibles) y maximiza el valor de vida del cliente (LTV).
+              </p>
+              <table class="data-table" style="margin-top: 14px;">
+                <thead>
+                  <tr>
+                    <th>Palanca</th>
+                    <th>Detalle estimado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Adquisición inicial</strong></td>
+                    <td>Diagnóstico gratuito en 2 minutos + perfil cutáneo personalizado</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Monetización 1: Pack</strong></td>
+                    <td>Rutina AM/PM compatible con ticket medio de <strong>55 €</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Monetización 2: Recurrencia</strong></td>
+                    <td>Suscripción <strong>9,90 €/mes</strong> (evolución, reajuste estacional y reposición)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Ronda de inversión</strong></td>
+                    <td><strong>120.000 €</strong> a cambio del <strong>15 %</strong> (valoración post-money: 800.000 €)</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="disclaimer-box">
+                <strong>Nota metodológica:</strong> Todas las cifras económicas y previsiones de ingresos representan estimaciones iniciales del plan de negocio del Máster y deberán contrastarse y calibrarse con métricas reales de conversión, CAC y retención tras el lanzamiento piloto.
+              </div>
+            </article>
+
+            <!-- Proyección de facturación con gráfica SVG -->
+            <article class="card">
+              <h3>Proyección de facturación (Años 1 – 3)</h3>
+              <p class="muted">Estimación de crecimiento progresivo apoyada en captación digital, recomendación orgánica y reposición recurrente.</p>
+
+              <div class="svg-chart-wrap" id="dossier-revenue-chart"></div>
+
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Horizonte</th>
+                    <th>Facturación estimada</th>
+                    <th>Foco operativo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Año 1</strong></td>
+                    <td><strong>175.000 €</strong></td>
+                    <td>Lanzamiento MVP, validación CAC/LTV y primeros packs + suscriptoras</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Año 2</strong></td>
+                    <td><strong>420.000 €</strong></td>
+                    <td>Escala en adquisición orgánica/paid, mejora de retención y reposición</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Año 3</strong></td>
+                    <td><strong>850.000 €</strong></td>
+                    <td>Consolidación de base recurrente, catálogo ampliado y acuerdos de marca</td>
+                  </tr>
+                </tbody>
+              </table>
+            </article>
+          </div>
+
+          <!-- Fundamentos de mercado y respuestas piloto locales -->
+          <div class="grid-2" style="margin-top: 24px; align-items: start;">
+            <article class="card">
+              <h3>Evidencia de mercado citada</h3>
+              <div class="active-item">
+                <strong>97 % relevancia en personalización</strong>
+                <p class="muted" style="margin-top: 4px;">
+                  El 97 % de las consumidoras encuestadas considera relevantes las recomendaciones de productos adaptadas a sus preocupaciones cutáneas (<em>The Benchmarking Company, 2024</em>).
+                </p>
+              </div>
+              <div class="active-item">
+                <strong>47 % prioriza eficacia demostrable</strong>
+                <p class="muted" style="margin-top: 4px;">
+                  El 47 % de los compradores de cuidado de la piel sitúa la eficacia y los resultados demostrables como su principal criterio de compra (<em>YouGov Reino Unido, 2025</em>).
+                </p>
+              </div>
+            </article>
+
+            <article class="card" id="dossier-pilot-summary"></article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       PIE DE PÁGINA
+       ===================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" style="margin-bottom: 12px;">
+            <img src="./assets/logo-mark.svg" alt="" class="brand-mark" width="32" height="32">
+            <span class="brand-text">
+              <span class="brand-name" style="color: #FAF7F2;">SkinMatch</span>
+              <span class="brand-tagline" style="color: rgba(250,247,242,0.68);">Find your skin's perfect match</span>
+            </span>
+          </div>
+          <p>
+            No vendemos más cosméticos. Ayudamos a cada persona a encontrar los cosméticos que realmente necesita.
+          </p>
+          <p style="font-style: italic; margin-top: 8px; color: #FAF7F2;">
+            «Tu piel es única. Tu rutina también debería serlo.»
+          </p>
+        </div>
+
+        <div>
+          <h4 style="color: #FAF7F2; margin-bottom: 10px;">Explorar prototipo</h4>
+          <ul class="footer-links">
+            <li><a href="#inicio">Inicio</a></li>
+            <li><a href="#diagnostico">Diagnóstico en 2 minutos</a></li>
+            <li><a href="#rutina">Rutina ideal y compatibilidad</a></li>
+            <li><a href="#suscripcion">Panel Evoluciona (9,90 €/mes)</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 style="color: #FAF7F2; margin-bottom: 10px;">Privacidad y alcance</h4>
+          <p>
+            Prototipo interactivo 100 % estático ejecutado en tu navegador. Ninguna fotografía ni respuesta personal se transmite a servidores externos salvo que configures voluntariamente un formulario en <code>js/app.js</code>.
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© SkinMatch · Prototipo interactivo Beauty-Tech (Máster en Marketing Digital)</span>
+        <a href="#dossier" class="dossier-discreet-link">Dossier del proyecto</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       MODAL DE PEDIDO SIMULADO Y NOTIFICACIÓN TOAST
+       ===================================================================== -->
+  <div class="modal-backdrop" id="order-modal" role="dialog" aria-modal="true" aria-labelledby="order-modal-title">
+    <div class="modal-panel" id="order-modal-content"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Scripts locales en orden determinista (compatibles con file://, http.server y GitHub Pages) -->
+  <script src="./js/catalog.js"></script>
+  <script src="./js/engine.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
