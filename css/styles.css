@@ -1141,3 +1141,247 @@ main { flex: 1; }
 
   .toast { left: 14px; right: 14px; bottom: 14px; text-align: center; }
 }
+
+/* ==========================================================================
+   ENCUADRE EDITORIAL DE FOTOGRAFÍAS (FOCAL POINTS)
+   ========================================================================== */
+.img-focus-drop { object-position: center 54%; }
+.img-focus-skin { object-position: center 32%; }
+.img-focus-bottles { object-position: center 56%; }
+.img-focus-hero-right { object-position: 64% 18%; }
+.img-focus-ritual { object-position: center 36%; }
+
+/* ==========================================================================
+   PULIDO DE ESCRITORIO / PC (>= 961px) — MÓVIL INTACTO
+   Proporciones editoriales equilibradas para MacBook y pantallas panorámicas.
+   ========================================================================== */
+@media (min-width: 961px) {
+  :root {
+    --container-max: 1180px;
+    --header-height: 68px;
+  }
+
+  body {
+    font-size: 15px;
+  }
+
+  .container {
+    padding: 0 32px;
+  }
+
+  /* Cabecera editorial de escritorio con aire y precisión */
+  .main-nav {
+    gap: 6px;
+  }
+
+  .nav-link {
+    padding: 8px 14px;
+    font-size: 0.84rem;
+  }
+
+  .brand-wordmark {
+    font-size: 1.44rem;
+  }
+
+  /* Ritmo de secciones elegante en pantalla grande (ni enorme ni apretado) */
+  .section {
+    padding: 68px 0;
+  }
+
+  .section--compact {
+    padding: 52px 0;
+  }
+
+  .section-header {
+    margin-bottom: 34px;
+  }
+
+  /* Hero de campaña: proporción cinematográfica equilibrada sobre el pliegue */
+  .hero-wrap {
+    padding: 22px 32px 18px;
+  }
+
+  .hero-campaign {
+    min-height: 495px;
+    max-height: 555px;
+    grid-template-columns: 0.96fr 1.04fr;
+    box-shadow: 0 18px 48px rgba(34, 32, 29, 0.055);
+  }
+
+  .hero-campaign-copy {
+    padding: 46px 52px 34px;
+  }
+
+  .hero-campaign-copy h1 {
+    font-size: clamp(2.25rem, 3.1vw, 3.05rem);
+    line-height: 1.09;
+  }
+
+  .hero-subline {
+    font-size: 1rem;
+    max-width: 440px;
+    margin: 14px 0 26px;
+  }
+
+  /* 3 Pilares en PC: encuadre 4/3.4 que respeta frascos y retratos + hover sutil */
+  .pillars-lookbook {
+    gap: 26px;
+  }
+
+  .pillar-look {
+    gap: 14px;
+  }
+
+  .pillar-look-frame {
+    aspect-ratio: 4 / 3.35;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .pillar-look-text {
+    padding: 0 4px;
+  }
+
+  .pillar-look-text h3 {
+    font-size: 1.34rem;
+    margin-bottom: 6px;
+  }
+
+  .pillar-look-text p {
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  /* Estantería interactiva de productos en PC (Kylie × Rhode flagship) */
+  .skin-filter-bar {
+    gap: 10px;
+    margin-bottom: 30px;
+  }
+
+  .skin-filter-pill {
+    padding: 8px 20px;
+    font-size: 0.76rem;
+  }
+
+  .kylie-shelf {
+    gap: 22px;
+  }
+
+  .kylie-tile {
+    aspect-ratio: 4 / 4.65;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-subtle);
+    transition: box-shadow var(--ease), transform var(--ease);
+  }
+
+  .kylie-card:hover .kylie-tile {
+    box-shadow: var(--shadow-card);
+  }
+
+  .kylie-info-top strong {
+    font-size: 0.91rem;
+  }
+
+  .kylie-price {
+    font-size: 0.88rem;
+  }
+
+  .shelf-summary-bar {
+    padding: 20px 26px;
+    margin-top: 28px;
+  }
+
+  /* Bloque Rare Beauty Split (Datos + Caso Laura) equilibrado en PC */
+  .rare-split {
+    grid-template-columns: 0.96fr 1.04fr;
+    min-height: 420px;
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .rare-split-media {
+    min-height: 420px;
+  }
+
+  .rare-split-body {
+    padding: 44px 48px;
+    gap: 14px;
+  }
+
+  .rare-split-body h2 {
+    font-size: clamp(1.85rem, 2.4vw, 2.25rem);
+  }
+
+  /* Carril suizo de 4 pasos + comparativa */
+  .swiss-steps {
+    gap: 28px;
+  }
+
+  .swiss-step {
+    padding-top: 18px;
+  }
+
+  .compare-grid {
+    gap: 24px;
+    margin-top: 42px;
+  }
+
+  .compare-card {
+    padding: 28px 30px;
+  }
+
+  /* Bloque Suscripción editorial en PC */
+  .sub-editorial {
+    min-height: 370px;
+    max-height: 430px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .sub-editorial-copy {
+    padding: 46px 50px;
+  }
+
+  .sub-editorial-media {
+    min-height: 370px;
+    max-height: 430px;
+  }
+
+  /* Vistas interactivas en PC (#diagnostico, #rutina, #suscripcion, #dossier) */
+  .wizard-shell {
+    max-width: 860px;
+  }
+
+  .wizard-card {
+    padding: 36px 40px;
+  }
+
+  .option-grid {
+    grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+    gap: 14px;
+  }
+
+  .product-card-layout {
+    grid-template-columns: 98px 1fr;
+    gap: 16px;
+  }
+
+  .product-photo-box {
+    width: 98px;
+  }
+
+  .order-summary-box {
+    position: sticky;
+    top: 88px;
+  }
+
+  .card {
+    padding: 26px 28px;
+  }
+
+  .dashboard-status {
+    padding: 28px 34px;
+  }
+
+  .closing-editorial {
+    padding: 72px 24px;
+  }
+}
