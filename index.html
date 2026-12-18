@@ -147,7 +147,7 @@
           <div class="shelf-summary-bar" id="home-shelf-summary"></div>
 
           <p class="api-footnote">
-            Prototipo MVP con catálogo local de 24 referencias e imagen real · En versión final conectado vía <strong>API con proveedores</strong> en tiempo real.
+            Prototipo MVP con catálogo local de 38 referencias e imagen real · En versión final conectado vía <strong>API con proveedores</strong> en tiempo real.
             <a href="#dossier">Ver arquitectura API</a>
           </p>
         </div>
@@ -325,27 +325,36 @@
         <div class="container">
           <div id="routine-demo-banner"></div>
 
-          <div class="wizard-topbar" style="margin-bottom: 10px;">
+          <div class="wizard-topbar" style="margin-bottom: 12px;">
             <div>
               <span class="kicker kicker--accent" style="margin-bottom: 4px;">Paso 3 · Sencillez y compatibilidad</span>
-              <h1 id="rutina-title" style="font-size: clamp(1.95rem, 3.3vw, 2.6rem); margin-bottom: 6px;">Tu Rutina Ideal: <em>Mañana y Noche</em></h1>
+              <h1 id="rutina-title" style="font-size: clamp(1.75rem, 3vw, 2.4rem); margin-bottom: 4px;">Tu Rutina Ideal: <em>Mañana y Noche</em></h1>
               <p class="muted" id="routine-profile-subtitle"></p>
             </div>
-            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" id="jump-catalog-btn">Explorar catálogo (38)</button>
               <a href="#diagnostico" class="btn btn-secondary btn-sm">Editar test</a>
               <a href="#suscripcion" class="btn btn-ghost btn-sm">Panel Evoluciona →</a>
             </div>
           </div>
 
+          <!-- Barra de ajuste rápido en vivo (cambia el pack al instante) -->
+          <div id="routine-quick-bar"></div>
+
           <div class="routine-columns" id="routine-columns"></div>
 
-          <div class="grid-2" style="margin-top: 32px; align-items: start;">
+          <div class="grid-2" style="margin-top: 26px; align-items: start;">
             <article class="card" id="routine-compat-audit"></article>
             <article class="card" id="home-compat-checker"></article>
           </div>
 
-          <div class="card" style="margin-top: 32px;" id="checkout-simulator"></div>
-          <div class="card card--sand" style="margin-top: 32px;" id="pilot-validation-card"></div>
+          <!-- Simulador de compra en euros -->
+          <div class="card" style="margin-top: 26px;" id="checkout-simulator"></div>
+
+          <!-- Explorador interactivo del catálogo completo (38 productos) -->
+          <section class="card" style="margin-top: 26px;" id="catalog-explorer-section" aria-label="Explorar catálogo completo de productos"></section>
+
+          <div class="card card--sand" style="margin-top: 26px;" id="pilot-validation-card"></div>
         </div>
       </div>
     </section>
@@ -426,7 +435,7 @@
               <span class="pill pill--neutral">MVP: Catálogo local → Producción: API en vivo</span>
             </div>
             <p>
-              Este prototipo opera con un catálogo local de 24 referencias con fotografía real para validar UX y demanda sin costes de infraestructura. En la <strong>versión final</strong>, SkinMatch se conectará vía <strong>API REST y webhooks</strong> con proveedores y laboratorios dermocosméticos:
+              Este prototipo opera con un catálogo local de 38 referencias con fotografía real para validar UX y demanda sin costes de infraestructura. En la <strong>versión final</strong>, SkinMatch se conectará vía <strong>API REST y webhooks</strong> con proveedores y laboratorios dermocosméticos:
             </p>
             <div class="api-arch-flow">
               <div class="api-node">
@@ -539,9 +548,12 @@
     </div>
   </footer>
 
-  <!-- MODAL DE PEDIDO SIMULADO Y TOAST -->
+  <!-- MODALES (PEDIDO SIMULADO + CAMBIO DE PRODUCTO) Y TOAST -->
   <div class="modal-backdrop" id="order-modal" role="dialog" aria-modal="true" aria-labelledby="order-modal-title">
     <div class="modal-panel" id="order-modal-content"></div>
+  </div>
+  <div class="modal-backdrop" id="swap-modal" role="dialog" aria-modal="true" aria-labelledby="swap-modal-title">
+    <div class="modal-panel modal-panel--wide" id="swap-modal-content"></div>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

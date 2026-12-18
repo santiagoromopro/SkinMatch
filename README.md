@@ -17,7 +17,7 @@ skinmatch-web/
 ├── css/
 │   └── styles.css     # Diseño editorial clínico-cosmético responsive
 ├── js/
-│   ├── catalog.js     # Catálogo realista de 24 cosméticos en €, activos y reglas de compatibilidad
+│   ├── catalog.js     # Catálogo realista de 38 cosméticos en €, activos y reglas de compatibilidad
 │   ├── engine.js      # Motor de Perfil Cutáneo, rutina AM/PM, semáforo de activos y análisis local
 │   └── app.js         # Navegación por vistas, cuestionario, simulador de compra y panel Evoluciona
 └── assets/
