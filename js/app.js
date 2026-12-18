@@ -320,7 +320,7 @@ const FORM_ENDPOINT_URL = "";
       .map(function (p, idx) {
         return (
           '<article class="kylie-card">' +
-            '<div class="kylie-tile">' +
+            '<div class="kylie-tile" data-shelf-try="' + skinKey + '" role="button" tabindex="0" aria-label="Ver ' + escapeHtml(p.name) + ' en la rutina">' +
               '<img src="' + escapeHtml(p.image) + '" alt="' + escapeHtml(p.name) + '" loading="lazy">' +
               '<div class="kylie-badges">' +
                 '<span class="kylie-badge">0' + (idx + 1) + ' · ' + escapeHtml(p.categoryLabel) + '</span>' +
@@ -357,7 +357,8 @@ const FORM_ENDPOINT_URL = "";
       '</div>';
 
     const bindTry = function (btn) {
-      btn.addEventListener('click', function () {
+      const trigger = function (evt) {
+        if (evt && evt.stopPropagation) evt.stopPropagation();
         const key = btn.getAttribute('data-shelf-try');
         const chosen = SHELF_PRESETS[key];
         if (!chosen) return;
@@ -376,7 +377,16 @@ const FORM_ENDPOINT_URL = "";
         ensureRoutineReady();
         navigateTo('rutina');
         showToast('Rutina orientativa para ' + chosen.label.toLowerCase() + ' cargada.');
-      });
+      };
+      btn.addEventListener('click', trigger);
+      if (btn.tagName !== 'BUTTON') {
+        btn.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            trigger(e);
+          }
+        });
+      }
     };
 
     gridEl.querySelectorAll('[data-shelf-try]').forEach(bindTry);
