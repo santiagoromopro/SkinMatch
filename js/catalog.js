@@ -8,6 +8,26 @@
   const SkinMatch = (global.SkinMatch = global.SkinMatch || {});
 
   /**
+   * Configuración prevista para la fase de producción (Versión final):
+   * Conexión mediante API REST con proveedores y laboratorios dermocosméticos
+   * para sincronizar stock, precios, fichas INCI e imágenes en tiempo real.
+   * En este prototipo MVP se utiliza el catálogo local con fotografías reales.
+   */
+  SkinMatch.PROVIDER_API_CONFIG = {
+    mode: 'prototype-local', // En producción: 'live-provider-api'
+    endpoints: {
+      catalogSync: '',       // Ej: 'https://api.proveedor-beauty.com/v1/products'
+      inventoryCheck: '',    // Ej: 'https://api.proveedor-beauty.com/v1/stock'
+      orderFulfillment: ''   // Ej: 'https://api.proveedor-beauty.com/v1/orders'
+    },
+    capabilities: [
+      'Sincronización automática de precios, imágenes y stock en tiempo real',
+      'Lectura estructurada de ingredientes INCI para el Semáforo de Compatibilidad',
+      'Envío directo desde proveedor (dropshipping / fulfillment sin stock inmovilizado)'
+    ]
+  };
+
+  /**
    * Biblioteca de activos dermatológicos y su comportamiento AM/PM.
    */
   SkinMatch.ACTIVES = {
@@ -369,6 +389,7 @@
     // ==================== 1. LIMPIADORES (5) ====================
     {
       id: 'cln-gel-equilibrio',
+      image: './assets/products/prod-cleanser-gel.jpg',
       category: 'limpiador',
       categoryLabel: 'Limpiador',
       name: 'Gel Limpiador Purificante Suave',
@@ -389,6 +410,7 @@
     },
     {
       id: 'cln-suave-avena',
+      image: './assets/products/prod-cleanser-milk.jpg',
       category: 'limpiador',
       categoryLabel: 'Limpiador',
       name: 'Gel-Crema Limpiador Avena + Glicerina',
@@ -409,6 +431,7 @@
     },
     {
       id: 'cln-espuma-calma',
+      image: './assets/products/prod-cleanser-water.jpg',
       category: 'limpiador',
       categoryLabel: 'Limpiador',
       name: 'Espuma Micelar Barrera Calmante',
@@ -429,6 +452,7 @@
     },
     {
       id: 'cln-leche-lipidos',
+      image: './assets/products/prod-cleanser-botanical.jpg',
       category: 'limpiador',
       categoryLabel: 'Limpiador',
       name: 'Emulsión Limpiadora Relipidizante',
@@ -449,6 +473,7 @@
     },
     {
       id: 'cln-balsamo-amino',
+      image: './assets/products/prod-cream-linen.jpg',
       category: 'limpiador',
       categoryLabel: 'Limpiador',
       name: 'Gel-Bálsamo Desmaquillante Aminoácidos',
@@ -472,6 +497,7 @@
     // ==================== 2. SÉRUMS MAÑANA / EQUILIBRIO (5) ====================
     {
       id: 'srm-niacinamida-5',
+      image: './assets/products/prod-serum-pipette.jpg',
       category: 'serum_am',
       categoryLabel: 'Sérum equilibrante',
       name: 'Sérum Niacinamida 5 % + Zinc Equilibrante',
@@ -492,6 +518,7 @@
     },
     {
       id: 'srm-hialuronico-b5',
+      image: './assets/products/prod-serum-drop.jpg',
       category: 'serum_am',
       categoryLabel: 'Sérum hidratante',
       name: 'Sérum Ácido Hialurónico Multi-Peso + B5',
@@ -512,6 +539,7 @@
     },
     {
       id: 'srm-centella-calma',
+      image: './assets/products/prod-serum-nature.jpg',
       category: 'serum_am',
       categoryLabel: 'Sérum calmante',
       name: 'Sérum Concentrado Centella + Ectoína Calm',
@@ -532,6 +560,7 @@
     },
     {
       id: 'srm-vitc-derivada',
+      image: './assets/products/prod-serum-vitc.jpg',
       category: 'serum_am',
       categoryLabel: 'Sérum antioxidante',
       name: 'Sérum Vitamina C Estable 10 % + Ferúlico',
@@ -552,6 +581,7 @@
     },
     {
       id: 'srm-peptidos-glow',
+      image: './assets/products/prod-serum-eucalyptus.jpg',
       category: 'serum_am',
       categoryLabel: 'Sérum avanzado',
       name: 'Sérum Péptidos Señal + Vitamina C THD',
@@ -574,6 +604,7 @@
     // ==================== 3. TRATAMIENTOS NOCTURNOS (5) ====================
     {
       id: 'pm-bha-poros',
+      image: './assets/products/prod-pm-amber-mirror.jpg',
       category: 'serum_pm',
       categoryLabel: 'Tratamiento noche',
       name: 'Sérum Noche BHA 2 % Encapsulado + Pantenol',
@@ -594,6 +625,7 @@
     },
     {
       id: 'pm-azelaico-10',
+      image: './assets/products/prod-pm-trio-amber.jpg',
       category: 'serum_pm',
       categoryLabel: 'Tratamiento noche',
       name: 'Tratamiento Nocturno Ácido Azelaico 10 %',
@@ -614,6 +646,7 @@
     },
     {
       id: 'pm-bakuchiol-suave',
+      image: './assets/products/prod-serum-eucalyptus.jpg',
       category: 'serum_pm',
       categoryLabel: 'Tratamiento noche',
       name: 'Sérum Renovador Bakuchiol 1 % + Escualano',
@@ -634,6 +667,7 @@
     },
     {
       id: 'pm-pha-tranexamico',
+      image: './assets/products/prod-pm-sleep-renew.jpg',
       category: 'serum_pm',
       categoryLabel: 'Tratamiento noche',
       name: 'Loción Nocturna PHA 6 % + Tranexámico 3 %',
@@ -654,6 +688,7 @@
     },
     {
       id: 'pm-retinal-005',
+      image: './assets/products/prod-pm-sleep-renew.jpg',
       category: 'serum_pm',
       categoryLabel: 'Tratamiento noche',
       name: 'Emulsión Nocturna Retinal 0,05 % + Ceramidas',
@@ -676,6 +711,7 @@
     // ==================== 4. HIDRATANTES DE BARRERA (5) ====================
     {
       id: 'hid-gel-oilfree',
+      image: './assets/products/prod-cream-bamboo.jpg',
       category: 'hidratante',
       categoryLabel: 'Hidratante',
       name: 'Gel-Crema Hidratante Oil-Free Equilibrante',
@@ -696,6 +732,7 @@
     },
     {
       id: 'hid-confort-esencial',
+      image: './assets/products/prod-cream-tube.jpg',
       category: 'hidratante',
       categoryLabel: 'Hidratante',
       name: 'Crema Hidratante Confort Diario Ceramidas',
@@ -716,6 +753,7 @@
     },
     {
       id: 'hid-barrera-ceramidas',
+      image: './assets/products/prod-cream-pedestal.jpg',
       category: 'hidratante',
       categoryLabel: 'Hidratante',
       name: 'Crema Barrera Ligera Ceramidas + Pantenol',
@@ -736,6 +774,7 @@
     },
     {
       id: 'hid-nutritiva-escualano',
+      image: './assets/products/prod-cream-linen.jpg',
       category: 'hidratante',
       categoryLabel: 'Hidratante',
       name: 'Crema Rica Reparadora Escualano + Ceramidas',
@@ -756,6 +795,7 @@
     },
     {
       id: 'hid-peptidos-firmeza',
+      image: './assets/products/prod-cream-pedestal.jpg',
       category: 'hidratante',
       categoryLabel: 'Hidratante',
       name: 'Crema Restauradora Péptidos + 5 Ceramidas',
@@ -778,6 +818,7 @@
     // ==================== 5. PROTECTORES SOLARES SPF 50+ (4) ====================
     {
       id: 'spf-fluido-invisible',
+      image: './assets/products/prod-spf-golden.jpg',
       category: 'protector',
       categoryLabel: 'Protección solar',
       name: 'Fluido Solar Diario SPF 50+ Tacto Seco',
@@ -798,6 +839,7 @@
     },
     {
       id: 'spf-mineral-calma',
+      image: './assets/products/prod-spf-sensitive.jpg',
       category: 'protector',
       categoryLabel: 'Protección solar',
       name: 'Protector Solar Calmante SPF 50+ Piel Reactiva',
@@ -818,6 +860,7 @@
     },
     {
       id: 'spf-hidratante-glow',
+      image: './assets/products/prod-spf-sensitive.jpg',
       category: 'protector',
       categoryLabel: 'Protección solar',
       name: 'Crema Solar Hidratante SPF 50+ Hialurónico',
@@ -838,6 +881,7 @@
     },
     {
       id: 'spf-antimanchas-pro',
+      image: './assets/products/prod-spf-golden.jpg',
       category: 'protector',
       categoryLabel: 'Protección solar',
       name: 'Fluido Fotoprotector SPF 50+ Antimanchas & Ferúlico',

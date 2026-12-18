@@ -765,22 +765,33 @@ const FORM_ENDPOINT_URL = "";
       return steps
         .map(function (item) {
           const p = item.product;
+          const imgHtml = p.image
+            ? '<div class="product-photo-box">' +
+                '<img src="' + escapeHtml(p.image) + '" alt="' + escapeHtml(p.name) + '" loading="lazy">' +
+                '<span class="product-step-badge">0' + item.step + '</span>' +
+              '</div>'
+            : '';
           return (
             '<div class="product-step-card">' +
-              '<div class="product-step-top">' +
+              '<div class="product-card-layout">' +
+                imgHtml +
                 '<div>' +
-                  '<div class="product-step-kicker">Paso ' + item.step + ' · ' + escapeHtml(item.role) + '</div>' +
-                  '<h4 style="margin: 3px 0 2px; font-size: 1.04rem;">' + escapeHtml(p.name) + '</h4>' +
+                  '<div class="product-step-top">' +
+                    '<div>' +
+                      '<div class="product-step-kicker">' + escapeHtml(item.role) + '</div>' +
+                      '<h4 style="margin: 3px 0 2px; font-size: 1.02rem;">' + escapeHtml(p.name) + '</h4>' +
+                    '</div>' +
+                    '<span class="product-price-tag">' + SkinMatch.formatEuro(p.price) + '</span>' +
+                  '</div>' +
+                  '<div class="product-meta">' +
+                    escapeHtml(p.brand) + ' · ' + escapeHtml(p.size) + ' · ~' + p.durationDays + ' días' +
+                    (p.fragranceFree ? ' · Sin perfume' : '') +
+                    (p.vegan ? ' · Vegano' : '') +
+                  '</div>' +
+                  '<div class="chip-row">' +
+                    p.activeLabels.map(function (lbl) { return '<span class="chip">' + escapeHtml(lbl) + '</span>'; }).join('') +
+                  '</div>' +
                 '</div>' +
-                '<span class="product-price-tag">' + SkinMatch.formatEuro(p.price) + '</span>' +
-              '</div>' +
-              '<div class="product-meta">' +
-                escapeHtml(p.brand) + ' · ' + escapeHtml(p.size) + ' · Duración aprox. ' + p.durationDays + ' días' +
-                (p.fragranceFree ? ' · Sin perfume' : '') +
-                (p.vegan ? ' · Vegano' : '') +
-              '</div>' +
-              '<div class="chip-row">' +
-                p.activeLabels.map(function (lbl) { return '<span class="chip">' + escapeHtml(lbl) + '</span>'; }).join('') +
               '</div>' +
               '<div class="product-why"><strong>Por qué encaja contigo:</strong> ' + escapeHtml(p.whyFits) + '</div>' +
               '<div class="product-usage"><strong>Modo de uso:</strong> ' + escapeHtml(item.usage) + '</div>' +
@@ -995,6 +1006,7 @@ const FORM_ENDPOINT_URL = "";
                 '<label class="pack-item-row ' + (checked ? '' : 'is-unchecked') + '">' +
                   '<span class="pack-item-left">' +
                     '<input type="checkbox" data-pack-toggle="' + p.id + '" ' + (checked ? 'checked' : '') + '>' +
+                    (p.image ? '<img src="' + escapeHtml(p.image) + '" alt="" class="mini-thumb" loading="lazy">' : '') +
                     '<span>' +
                       '<strong style="display:block; color:var(--text-graphite);">' + escapeHtml(p.name) + '</strong>' +
                       '<small class="muted">' + escapeHtml(p.brand) + ' · ' + escapeHtml(p.categoryLabel) + ' · ' + escapeHtml(p.size) + '</small>' +
@@ -1046,7 +1058,7 @@ const FORM_ENDPOINT_URL = "";
             'Simular pedido' +
           '</button>' +
           '<p class="muted" style="font-size:0.76rem; text-align:center; margin-top:10px;">' +
-            'Prototipo demostrativo: no se realiza ningún cobro real.' +
+            'Prototipo MVP (imágenes de catálogo). En versión final, stock y pedido conectados vía API con proveedores.' +
           '</p>' +
         '</div>' +
       '</div>';
@@ -1094,9 +1106,12 @@ const FORM_ENDPOINT_URL = "";
         products
           .map(function (p) {
             return (
-              '<div class="summary-line" style="padding:5px 0;">' +
-                '<span>' + escapeHtml(p.name) + '</span>' +
-                '<strong>' + SkinMatch.formatEuro(p.price) + '</strong>' +
+              '<div class="summary-line" style="padding:7px 0; gap:10px;">' +
+                '<span style="display:flex; align-items:center; gap:10px;">' +
+                  (p.image ? '<img src="' + escapeHtml(p.image) + '" alt="" class="mini-thumb mini-thumb--sm">' : '') +
+                  '<span>' + escapeHtml(p.name) + '</span>' +
+                '</span>' +
+                '<strong style="white-space:nowrap;">' + SkinMatch.formatEuro(p.price) + '</strong>' +
               '</div>'
             );
           })
@@ -1326,9 +1341,12 @@ const FORM_ENDPOINT_URL = "";
           return (
             '<div class="replenish-item">' +
               '<div class="replenish-top">' +
-                '<div>' +
-                  '<strong style="display:block; color:var(--text-graphite);">' + escapeHtml(p.name) + '</strong>' +
-                  '<small class="muted">' + escapeHtml(p.brand) + ' · ' + escapeHtml(p.size) + ' (' + SkinMatch.formatEuro(p.price) + ')</small>' +
+                '<div class="replenish-product-info">' +
+                  (p.image ? '<img src="' + escapeHtml(p.image) + '" alt="" class="mini-thumb" loading="lazy">' : '') +
+                  '<div>' +
+                    '<strong style="display:block; color:var(--text-graphite);">' + escapeHtml(p.name) + '</strong>' +
+                    '<small class="muted">' + escapeHtml(p.brand) + ' · ' + escapeHtml(p.size) + ' (' + SkinMatch.formatEuro(p.price) + ')</small>' +
+                  '</div>' +
                 '</div>' +
                 '<span class="pill ' + (isLow ? 'pill--amber' : 'pill--green') + '">' +
                   (isLow ? 'Quedan ~' + item.remainingDays + ' días' : '~' + item.remainingDays + ' días') +
@@ -1703,17 +1721,6 @@ const FORM_ENDPOINT_URL = "";
         loadLauraPreset(btn.getAttribute('data-load-laura'));
       });
     });
-
-    // Botón suave a "Cómo funciona" en landing
-    const scrollHowBtn = doc.getElementById('scroll-how-btn');
-    if (scrollHowBtn) {
-      scrollHowBtn.addEventListener('click', function (e) {
-        e.preventDefault();
-        renderCurrentView('inicio');
-        const target = doc.getElementById('como-funciona');
-        if (target) target.scrollIntoView({ behavior: 'smooth' });
-      });
-    }
 
     // Cerrar modal haciendo clic fuera o pulsando Escape
     const modal = doc.getElementById('order-modal');

@@ -26,7 +26,8 @@ skinmatch-web/
     ├── icon-sun.svg   # Icono Rutina de Mañana
     ├── icon-moon.svg  # Icono Rutina de Noche
     ├── icon-shield.svg# Icono privacidad local
-    └── icon-check.svg # Icono verificación
+    ├── icon-check.svg # Icono verificación
+    └── products/      # Fotografías editoriales locales de los productos (0 dependencia externa)
 ```
 
 ---
