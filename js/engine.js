@@ -274,40 +274,125 @@
   }
 
   /**
-   * Devuelve todos los productos del catálogo (o de una categoría) puntuados y ordenados para el perfil.
+   * Evalúa un producto concreto frente al perfil cutáneo del usuario y su pack actual,
+   * devolviendo un veredicto claro: 'buena' (🟢), 'alternativa' (🟡) o 'no_recomendada' (🔴)
+   * junto con una explicación comprensible del porqué.
    */
-  SkinMatch.scoreCatalogForProfile = function (answers, categoryFilter) {
+  SkinMatch.evaluateProductForProfile = function (product, answers, currentPackProducts) {
     const profile = SkinMatch.buildSkinProfile(answers);
     const budget = answers.budget || '55';
     const targetTier = budget === '40' ? 'eco' : budget === '75' ? 'pro' : 'mid';
+    const raw = scoreProduct(product, answers, targetTier, profile);
+    const matchPct = scoreToMatchPercent(raw);
+    const skinType = answers.skinType || 'mixta';
+    const skinLabel = (SKIN_TYPE_LABELS[skinType] || 'tu piel').toLowerCase();
+    const prefs = Array.isArray(answers.preferences) ? answers.preferences : [];
+    const concerns = Array.isArray(answers.concerns) ? answers.concerns : [];
+
+    // Comprobar conflicto directo con otros productos del pack (de categorías distintas)
+    let packConflict = null;
+    if (Array.isArray(currentPackProducts)) {
+      for (let k = 0; k < currentPackProducts.length; k++) {
+        const other = currentPackProducts[k];
+        if (!other || other.category === product.category || other.id === product.id) continue;
+        for (let i = 0; i < product.actives.length; i++) {
+          for (let j = 0; j < other.actives.length; j++) {
+            const check = SkinMatch.checkPairCompatibility(product.actives[i], other.actives[j]);
+            if (check && check.status === 'rojo') {
+              packConflict = { otherName: other.name, reason: check.reason, advice: check.advice };
+              break;
+            }
+          }
+          if (packConflict) break;
+        }
+        if (packConflict) break;
+      }
+    }
+
+    const reasonsNegative = [];
+    if (prefs.includes('sin_perfume') && !product.fragranceFree) {
+      reasonsNegative.push('Contiene perfume y seleccionaste «Sin perfume».');
+    }
+    if (prefs.includes('vegano') && !product.vegan) {
+      reasonsNegative.push('No es 100 % vegano y marcaste preferencia vegana.');
+    }
+    if (packConflict) {
+      reasonsNegative.push('Conflicto directo con ' + packConflict.otherName + ' de tu pack actual.');
+    }
+    if (profile.isSensitiveProfile && (product.actives.includes('bha') || product.actives.includes('retinol'))) {
+      reasonsNegative.push('Activo renovador intenso (BHA/Retinoide): puede irritar tu perfil sensible.');
+    }
+    if (!product.skinTypes.includes(skinType)) {
+      if (skinType === 'grasa') {
+        reasonsNegative.push('Textura formulada para piel ' + product.skinTypes[0] + '; podría resultar pesada o dar brillos en piel grasa.');
+      } else if (skinType === 'seca') {
+        reasonsNegative.push('Pensado para piel ' + product.skinTypes[0] + '; puede quedarse corto de hidratación en tu piel seca.');
+      } else {
+        reasonsNegative.push('Está formulado principalmente para piel ' + product.skinTypes.join('/') + ', no para ' + skinLabel + '.');
+      }
+    }
+
+    let verdict = 'buena';
+    let verdictLabel = 'Buena opción';
+    let matchTone = 'green';
+    let verdictReason = '';
+
+    if (reasonsNegative.length > 0 || matchPct < 68) {
+      verdict = 'no_recomendada';
+      verdictLabel = 'No recomendada';
+      matchTone = 'red';
+      verdictReason = reasonsNegative[0] || ('Poca afinidad con tus prioridades actuales de ' + skinLabel + '.');
+    } else if (matchPct < 82) {
+      verdict = 'alternativa';
+      verdictLabel = 'Opción alternativa';
+      matchTone = 'amber';
+      if (product.tier === 'pro' && budget === '40') {
+        verdictReason = 'Compatible con tu ' + skinLabel + ', aunque supera tu presupuesto orientativo (~40 €).';
+      } else {
+        verdictReason = 'Apto para ' + skinLabel + ', aunque existen opciones más enfocadas en tu preocupación principal.';
+      }
+    } else {
+      verdict = 'buena';
+      verdictLabel = matchPct >= 92 ? 'Excelente opción' : 'Buena opción';
+      matchTone = 'green';
+      const matchedConcern = concerns.find(function (c) { return product.concerns.includes(c); });
+      if (matchedConcern) {
+        verdictReason = 'Muy afín a tu ' + skinLabel + ': ayuda en ' + (CONCERN_LABELS[matchedConcern] || matchedConcern).toLowerCase() + ' con activos compatibles.';
+      } else {
+        verdictReason = 'Encaja muy bien con tu ' + skinLabel + ' y respeta la barrera cutánea sin conflictos.';
+      }
+    }
+
+    return {
+      rawScore: raw,
+      matchPct: matchPct,
+      verdict: verdict,
+      verdictLabel: verdictLabel,
+      verdictReason: verdictReason,
+      matchTag: verdictLabel,
+      matchTone: matchTone,
+      packConflict: packConflict
+    };
+  };
+
+  /**
+   * Devuelve todos los productos del catálogo (o de una categoría) evaluados y ordenados para el perfil.
+   */
+  SkinMatch.scoreCatalogForProfile = function (answers, categoryFilter, currentPackProducts) {
+    const profile = SkinMatch.buildSkinProfile(answers);
 
     const items = SkinMatch.CATALOG
       .filter(function (p) { return !categoryFilter || categoryFilter === 'todos' || p.category === categoryFilter; })
       .map(function (p) {
-        const raw = scoreProduct(p, answers, targetTier, profile);
-        const matchPct = scoreToMatchPercent(raw);
-        let matchTag = 'Alternativa compatible';
-        let matchTone = 'neutral';
-        if (matchPct >= 88) {
-          matchTag = 'Ideal para tu piel';
-          matchTone = 'green';
-        } else if (matchPct >= 76) {
-          matchTag = 'Buena opción';
-          matchTone = 'sage';
-        } else if (matchPct < 66) {
-          matchTag = 'Menos afín a tu perfil';
-          matchTone = 'amber';
-        }
-        return Object.assign({}, p, {
-          rawScore: raw,
-          matchPct: matchPct,
-          matchTag: matchTag,
-          matchTone: matchTone,
+        const evalData = SkinMatch.evaluateProductForProfile(p, answers, currentPackProducts);
+        return Object.assign({}, p, evalData, {
           whyFits: buildProductExplanation(p, answers, profile)
         });
       });
 
     items.sort(function (a, b) {
+      const order = { buena: 0, alternativa: 1, no_recomendada: 2 };
+      if (order[a.verdict] !== order[b.verdict]) return order[a.verdict] - order[b.verdict];
       return b.rawScore - a.rawScore;
     });
     return items;

@@ -25,7 +25,7 @@ const FORM_ENDPOINT_URL = "";
   const STORAGE_KEY_REPLENISH = 'skinmatch_replenish_v1';
   const STORAGE_KEY_OVERRIDES = 'skinmatch_overrides_v1';
 
-  const VALID_VIEWS = ['inicio', 'diagnostico', 'rutina', 'suscripcion', 'dossier'];
+  const VALID_VIEWS = ['inicio', 'diagnostico', 'rutina', 'catalogo', 'suscripcion', 'dossier'];
 
   // Estado central de la aplicación
   const state = {
@@ -67,8 +67,11 @@ const FORM_ENDPOINT_URL = "";
     homeShelfSkin: 'mixta',
     customOverrides: {},
     catalogCategory: 'todos',
-    catalogQuery: '',
-    catalogOnlyHighMatch: false
+    catalogVerdict: 'todos',
+    catalogPriceRange: 'todos',
+    catalogOnlyFragranceFree: false,
+    catalogOnlyVegan: false,
+    catalogQuery: ''
   };
 
   // ==========================================================================
@@ -282,6 +285,8 @@ const FORM_ENDPOINT_URL = "";
       renderDiagnosticView();
     } else if (viewName === 'rutina') {
       renderRoutineView();
+    } else if (viewName === 'catalogo') {
+      renderCatalogView();
     } else if (viewName === 'suscripcion') {
       renderSubscriptionView();
     } else if (viewName === 'dossier') {
@@ -907,8 +912,7 @@ const FORM_ENDPOINT_URL = "";
     renderAmPmColumns(routine);
     renderCompatibilityAudit(routine);
     renderHomeCompatibilityChecker(routine);
-    renderCheckoutSimulator(routine);
-    renderCatalogExplorer(routine);
+    renderRoutineBridgeToCatalog(routine);
     renderPilotValidationCard(routine);
   }
 
@@ -1092,7 +1096,11 @@ const FORM_ENDPOINT_URL = "";
 
     // Asegurar que el nuevo producto aparece marcado en el simulador de compra
     state.selectedPackIds[product.id] = true;
-    renderRoutineView();
+    if (state.view === 'catalogo') {
+      renderCatalogView();
+    } else {
+      renderRoutineView();
+    }
     showToast(product.brand + ' · ' + product.name + ' añadido a tu rutina y pack.');
   }
 
@@ -1114,7 +1122,7 @@ const FORM_ENDPOINT_URL = "";
       protector: 'Protectores solares SPF 50+'
     };
 
-    const options = SkinMatch.scoreCatalogForProfile(sourceAnswers, category);
+    const options = SkinMatch.scoreCatalogForProfile(sourceAnswers, category, routine.packProducts);
 
     content.innerHTML =
       '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;">' +
@@ -1135,16 +1143,17 @@ const FORM_ENDPOINT_URL = "";
                 '<div>' +
                   '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:3px;">' +
                     '<strong style="font-size:0.9rem; color:var(--ink);">' + escapeHtml(prod.name) + '</strong>' +
-                    '<span class="pill pill--' + prod.matchTone + '">' + prod.matchPct + ' % match</span>' +
+                    '<span class="pill pill--' + prod.matchTone + '">' + escapeHtml(prod.verdictLabel) + ' · ' + prod.matchPct + ' %</span>' +
                   '</div>' +
                   '<div class="muted" style="font-size:0.78rem; margin-bottom:5px;">' +
                     escapeHtml(prod.brand) + ' · ' + escapeHtml(prod.size) + ' · <strong style="color:var(--ink);">' + SkinMatch.formatEuro(prod.price) + '</strong>' +
                     (prod.fragranceFree ? ' · Sin perfume' : '') +
                     (prod.vegan ? ' · Vegano' : '') +
                   '</div>' +
-                  '<div class="chip-row" style="margin:0;">' +
+                  '<div class="chip-row" style="margin:0 0 6px;">' +
                     prod.activeLabels.slice(0, 3).map(function (lbl) { return '<span class="chip">' + escapeHtml(lbl) + '</span>'; }).join('') +
                   '</div>' +
+                  '<div class="catalog-verdict-box catalog-verdict-box--' + prod.verdict + '" style="margin-top:0;">' + escapeHtml(prod.verdictReason) + '</div>' +
                 '</div>' +
                 '<div>' +
                   (isCurr
@@ -1172,20 +1181,102 @@ const FORM_ENDPOINT_URL = "";
     });
   }
 
+  function renderRoutineBridgeToCatalog(routine) {
+    const el = doc.getElementById('routine-to-catalog-cta');
+    if (!el) return;
+    el.innerHTML =
+      '<div class="routine-bridge-card">' +
+        '<div>' +
+          '<span class="kicker kicker--accent" style="margin-bottom:3px;">Catálogo y compra</span>' +
+          '<h3 style="margin-bottom:3px;">¿Quieres explorar otros productos o configurar tu pedido?</h3>' +
+          '<p class="muted" style="margin-bottom:0;">Tu pack actual incluye <strong>' + routine.packProducts.length + ' productos (' + SkinMatch.formatEuro(routine.packTotal) + ')</strong>. En el catálogo evaluamos los 38 productos frente a tu piel.</p>' +
+        '</div>' +
+        '<a href="#catalogo" class="btn btn-primary">Abrir Catálogo y Pack →</a>' +
+      '</div>';
+  }
+
+  function renderCatalogView() {
+    const routine = ensureRoutineReady();
+    const subtitleEl = doc.getElementById('catalog-profile-subtitle');
+    if (subtitleEl) {
+      subtitleEl.textContent =
+        'Evaluando los ' + SkinMatch.CATALOG.length + ' productos para tu perfil: ' + routine.profile.archetype + '.';
+    }
+
+    renderCatalogPackBar(routine);
+    renderCatalogExplorer(routine);
+    renderCheckoutSimulator(routine);
+  }
+
+  function renderCatalogPackBar(routine) {
+    const el = doc.getElementById('catalog-pack-bar');
+    if (!el) return;
+
+    const selectedProducts = routine.packProducts.filter(function (p) {
+      return state.selectedPackIds[p.id] !== false;
+    });
+    const subtotal = selectedProducts.reduce(function (s, p) { return s + p.price; }, 0);
+
+    el.innerHTML =
+      '<div class="catalog-pack-bar">' +
+        '<div>' +
+          '<strong>Tu pack actual: ' + selectedProducts.length + ' producto(s) · ' + SkinMatch.formatEuro(subtotal) + '</strong>' +
+          '<span style="display:block;">' +
+            (routine.hasManualSwaps
+              ? 'Personalizado manualmente · Semáforo: ' + escapeHtml(routine.compatibility.overallLabel)
+              : 'Selección recomendada para ' + escapeHtml(routine.profile.skinTypeLabel) + ' · ' + escapeHtml(routine.compatibility.overallLabel)) +
+          '</span>' +
+        '</div>' +
+        '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+          (routine.hasManualSwaps
+            ? '<button type="button" class="btn btn-secondary btn-sm" id="cat-reset-ia-btn" style="color:#fff; border-color:rgba(255,255,255,0.4);">Restaurar pack IA</button>'
+            : '') +
+          '<button type="button" class="btn btn-light btn-sm" id="cat-jump-checkout-btn">Ir a simular compra ↓</button>' +
+        '</div>' +
+      '</div>';
+
+    const jumpBtn = doc.getElementById('cat-jump-checkout-btn');
+    if (jumpBtn) {
+      jumpBtn.addEventListener('click', function () {
+        const target = doc.getElementById('checkout-simulator');
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+      });
+    }
+
+    const resetBtn = doc.getElementById('cat-reset-ia-btn');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        clearCustomOverrides();
+        renderCatalogView();
+        showToast('Pack recomendado por SkinMatch restaurado.');
+      });
+    }
+  }
+
   function renderCatalogExplorer(routine) {
     const el = doc.getElementById('catalog-explorer-section');
     if (!el) return;
 
     const sourceAnswers = state.answers.skinType ? state.answers : SkinMatch.PRESET_LAURA;
     const inRoutineIds = routine.packProducts.map(function (p) { return p.id; });
-    const allScored = SkinMatch.scoreCatalogForProfile(sourceAnswers, 'todos');
+    const allEvaluated = SkinMatch.scoreCatalogForProfile(sourceAnswers, 'todos', routine.packProducts);
+
+    // Contadores de idoneidad para tu perfil
+    const countBuena = allEvaluated.filter(function (p) { return p.verdict === 'buena'; }).length;
+    const countAlt = allEvaluated.filter(function (p) { return p.verdict === 'alternativa'; }).length;
+    const countNo = allEvaluated.filter(function (p) { return p.verdict === 'no_recomendada'; }).length;
 
     const query = (state.catalogQuery || '').trim().toLowerCase();
-    const filtered = allScored.filter(function (p) {
+    const filtered = allEvaluated.filter(function (p) {
       if (state.catalogCategory !== 'todos' && p.category !== state.catalogCategory) return false;
-      if (state.catalogOnlyHighMatch && p.matchPct < 80) return false;
+      if (state.catalogVerdict !== 'todos' && p.verdict !== state.catalogVerdict) return false;
+      if (state.catalogOnlyFragranceFree && !p.fragranceFree) return false;
+      if (state.catalogOnlyVegan && !p.vegan) return false;
+      if (state.catalogPriceRange === 'hasta12' && p.price > 12) return false;
+      if (state.catalogPriceRange === '12a18' && (p.price < 12 || p.price > 18)) return false;
+      if (state.catalogPriceRange === 'mas18' && p.price <= 18) return false;
       if (query) {
-        const haystack = (p.name + ' ' + p.brand + ' ' + p.categoryLabel + ' ' + p.activeLabels.join(' ')).toLowerCase();
+        const haystack = (p.name + ' ' + p.brand + ' ' + p.categoryLabel + ' ' + p.activeLabels.join(' ') + ' ' + p.verdictReason).toLowerCase();
         if (haystack.indexOf(query) === -1) return false;
       }
       return true;
@@ -1200,56 +1291,99 @@ const FORM_ENDPOINT_URL = "";
       { id: 'protector', label: 'SPF 50+' }
     ];
 
+    const hasActiveFilters =
+      state.catalogCategory !== 'todos' ||
+      state.catalogVerdict !== 'todos' ||
+      state.catalogPriceRange !== 'todos' ||
+      state.catalogOnlyFragranceFree ||
+      state.catalogOnlyVegan ||
+      Boolean(query);
+
     el.innerHTML =
       '<div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">' +
         '<div>' +
-          '<span class="kicker kicker--accent" style="margin-bottom:4px;">Catálogo dermocosmético ampliado</span>' +
-          '<h2 style="font-size:1.45rem; margin-bottom:4px;">Explora los ' + SkinMatch.CATALOG.length + ' productos disponibles</h2>' +
-          '<p class="muted">Incluye fórmulas clínicas y referentes de farmacia y K-Beauty (CeraVe, La Roche-Posay, Avène, Bioderma, Geek &amp; Gorgeous, The Ordinary, ISDIN, Beauty of Joseon...).</p>' +
+          '<h2 style="font-size:1.38rem; margin-bottom:4px;">Semáforo de idoneidad por producto</h2>' +
+          '<p class="muted">Cada producto te indica honestamente si es buena opción o no para tu <strong>' + escapeHtml(routine.profile.skinTypeLabel.toLowerCase()) + '</strong> y si encaja con tu pack actual.</p>' +
         '</div>' +
         '<span class="pill pill--neutral">Mostrando ' + filtered.length + ' de ' + SkinMatch.CATALOG.length + '</span>' +
       '</div>' +
 
-      '<div class="catalog-toolbar">' +
-        '<input type="search" id="catalog-search-input" class="catalog-search" placeholder="Buscar marca, producto o activo (ej. CeraVe, Retinal, ISDIN)..." value="' + escapeHtml(state.catalogQuery) + '">' +
-        '<button type="button" class="choice-pill ' + (state.catalogOnlyHighMatch ? 'is-selected' : '') + '" id="catalog-high-match-btn">' +
-          (state.catalogOnlyHighMatch ? '✓ ' : '') + 'Solo afinidad ≥ 80 %' +
-        '</button>' +
-      '</div>' +
+      '<div class="catalog-filters-box">' +
+        '<!-- Fila 1: Búsqueda + Precio + Formulación -->' +
+        '<div class="catalog-filter-row">' +
+          '<input type="search" id="catalog-search-input" class="catalog-search" placeholder="Buscar marca, producto o activo (ej. CeraVe, Retinal, ISDIN)..." value="' + escapeHtml(state.catalogQuery) + '">' +
+          '<select id="catalog-price-select" class="quick-select" aria-label="Filtrar por precio">' +
+            '<option value="todos" ' + (state.catalogPriceRange === 'todos' ? 'selected' : '') + '>Todos los precios</option>' +
+            '<option value="hasta12" ' + (state.catalogPriceRange === 'hasta12' ? 'selected' : '') + '>Hasta 12 €</option>' +
+            '<option value="12a18" ' + (state.catalogPriceRange === '12a18' ? 'selected' : '') + '>De 12 € a 18 €</option>' +
+            '<option value="mas18" ' + (state.catalogPriceRange === 'mas18' ? 'selected' : '') + '>Más de 18 €</option>' +
+          '</select>' +
+          '<button type="button" class="verdict-filter-pill ' + (state.catalogOnlyFragranceFree ? 'is-active' : '') + '" id="cat-filter-ff">' +
+            (state.catalogOnlyFragranceFree ? '✓ ' : '') + 'Sin perfume' +
+          '</button>' +
+          '<button type="button" class="verdict-filter-pill ' + (state.catalogOnlyVegan ? 'is-active' : '') + '" id="cat-filter-vegan">' +
+            (state.catalogOnlyVegan ? '✓ ' : '') + 'Vegano' +
+          '</button>' +
+          (hasActiveFilters ? '<button type="button" class="btn btn-ghost btn-sm" id="cat-clear-filters">Limpiar filtros</button>' : '') +
+        '</div>' +
 
-      '<div class="catalog-cat-tabs">' +
-        cats
-          .map(function (c) {
-            return '<button type="button" class="skin-filter-pill ' + (state.catalogCategory === c.id ? 'is-active' : '') + '" data-cat-tab="' + c.id + '">' + escapeHtml(c.label) + '</button>';
-          })
-          .join('') +
+        '<!-- Fila 2: Filtro por idoneidad para TU piel -->' +
+        '<div class="catalog-filter-row catalog-filter-row--scroll">' +
+          '<button type="button" class="verdict-filter-pill ' + (state.catalogVerdict === 'todos' ? 'is-active' : '') + '" data-verdict-tab="todos">Todos (' + allEvaluated.length + ')</button>' +
+          '<button type="button" class="verdict-filter-pill verdict-filter-pill--buena ' + (state.catalogVerdict === 'buena' ? 'is-active' : '') + '" data-verdict-tab="buena">● Buena opción (' + countBuena + ')</button>' +
+          '<button type="button" class="verdict-filter-pill verdict-filter-pill--alternativa ' + (state.catalogVerdict === 'alternativa' ? 'is-active' : '') + '" data-verdict-tab="alternativa">● Alternativa (' + countAlt + ')</button>' +
+          '<button type="button" class="verdict-filter-pill verdict-filter-pill--no ' + (state.catalogVerdict === 'no_recomendada' ? 'is-active' : '') + '" data-verdict-tab="no_recomendada">● No recomendada (' + countNo + ')</button>' +
+        '</div>' +
+
+        '<!-- Fila 3: Categorías -->' +
+        '<div class="catalog-cat-tabs" style="margin-bottom:0;">' +
+          cats
+            .map(function (c) {
+              return '<button type="button" class="skin-filter-pill ' + (state.catalogCategory === c.id ? 'is-active' : '') + '" data-cat-tab="' + c.id + '">' + escapeHtml(c.label) + '</button>';
+            })
+            .join('') +
+        '</div>' +
       '</div>' +
 
       (filtered.length === 0
-        ? '<div class="active-item" style="text-align:center; padding:24px;">No hay productos que coincidan con «' + escapeHtml(state.catalogQuery) + '». Prueba otro filtro o borra la búsqueda.</div>'
+        ? '<div class="active-item" style="text-align:center; padding:24px;">No hay productos que coincidan con estos filtros. Prueba a limpiar alguno o cambiar de categoría.</div>'
         : '<div class="catalog-grid">' +
             filtered
               .map(function (p) {
                 const isIn = inRoutineIds.includes(p.id);
+                const badgeClass =
+                  p.verdict === 'buena'
+                    ? 'catalog-match-badge--green'
+                    : p.verdict === 'alternativa'
+                      ? 'catalog-match-badge--amber'
+                      : 'catalog-match-badge--red';
+                const btnLabel =
+                  p.verdict === 'no_recomendada'
+                    ? 'Elegir igualmente'
+                    : 'Usar en mi pack';
+
                 return (
                   '<article class="catalog-item-card ' + (isIn ? 'is-in-routine' : '') + '">' +
                     '<div>' +
                       '<div class="catalog-item-thumb">' +
                         '<img src="' + escapeHtml(p.image) + '" alt="' + escapeHtml(p.name) + '" loading="lazy">' +
-                        '<span class="catalog-match-badge ' + (p.matchPct >= 86 ? 'catalog-match-badge--high' : '') + '">' + p.matchPct + ' % match</span>' +
+                        '<span class="catalog-match-badge ' + badgeClass + '">' + escapeHtml(p.verdictLabel) + ' · ' + p.matchPct + ' %</span>' +
                       '</div>' +
                       '<div class="product-step-kicker" style="margin-bottom:2px;">' + escapeHtml(p.brand) + ' · ' + escapeHtml(p.categoryLabel) + '</div>' +
                       '<div class="kylie-info-top">' +
                         '<strong>' + escapeHtml(p.name) + '</strong>' +
                         '<span class="kylie-price">' + SkinMatch.formatEuro(p.price) + '</span>' +
                       '</div>' +
-                      '<div class="kylie-dots" style="display:flex; margin-top:6px;">' +
+                      '<div class="kylie-dots" style="display:flex; margin-top:5px;">' +
                         p.activeLabels.slice(0, 2).map(function (lbl) { return '<span class="kylie-dot-tag">' + escapeHtml(lbl) + '</span>'; }).join('') +
+                      '</div>' +
+                      '<div class="catalog-verdict-box catalog-verdict-box--' + p.verdict + '">' +
+                        escapeHtml(p.verdictReason) +
                       '</div>' +
                     '</div>' +
                     (isIn
-                      ? '<span class="pill pill--green" style="justify-content:center; padding:7px 10px;">✓ En tu rutina</span>'
-                      : '<button type="button" class="btn btn-secondary btn-sm btn-block" data-catalog-use="' + p.id + '">Usar en mi rutina</button>') +
+                      ? '<span class="pill pill--green" style="justify-content:center; padding:7px 10px;">✓ En tu pack y rutina</span>'
+                      : '<button type="button" class="btn ' + (p.verdict === 'buena' ? 'btn-primary' : 'btn-secondary') + ' btn-sm btn-block" data-catalog-use="' + p.id + '">' + btnLabel + '</button>') +
                   '</article>'
                 );
               })
@@ -1270,13 +1404,49 @@ const FORM_ENDPOINT_URL = "";
       });
     }
 
-    const highBtn = doc.getElementById('catalog-high-match-btn');
-    if (highBtn) {
-      highBtn.addEventListener('click', function () {
-        state.catalogOnlyHighMatch = !state.catalogOnlyHighMatch;
+    const priceSelect = doc.getElementById('catalog-price-select');
+    if (priceSelect) {
+      priceSelect.addEventListener('change', function (e) {
+        state.catalogPriceRange = e.target.value;
         renderCatalogExplorer(routine);
       });
     }
+
+    const ffBtn = doc.getElementById('cat-filter-ff');
+    if (ffBtn) {
+      ffBtn.addEventListener('click', function () {
+        state.catalogOnlyFragranceFree = !state.catalogOnlyFragranceFree;
+        renderCatalogExplorer(routine);
+      });
+    }
+
+    const veganBtn = doc.getElementById('cat-filter-vegan');
+    if (veganBtn) {
+      veganBtn.addEventListener('click', function () {
+        state.catalogOnlyVegan = !state.catalogOnlyVegan;
+        renderCatalogExplorer(routine);
+      });
+    }
+
+    const clearBtn = doc.getElementById('cat-clear-filters');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', function () {
+        state.catalogCategory = 'todos';
+        state.catalogVerdict = 'todos';
+        state.catalogPriceRange = 'todos';
+        state.catalogOnlyFragranceFree = false;
+        state.catalogOnlyVegan = false;
+        state.catalogQuery = '';
+        renderCatalogExplorer(routine);
+      });
+    }
+
+    el.querySelectorAll('[data-verdict-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.catalogVerdict = btn.getAttribute('data-verdict-tab');
+        renderCatalogExplorer(routine);
+      });
+    });
 
     el.querySelectorAll('[data-cat-tab]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -1536,6 +1706,7 @@ const FORM_ENDPOINT_URL = "";
       chk.addEventListener('change', function () {
         const id = chk.getAttribute('data-pack-toggle');
         state.selectedPackIds[id] = chk.checked;
+        renderCatalogPackBar(routine);
         renderCheckoutSimulator(routine);
       });
     });
@@ -2190,15 +2361,6 @@ const FORM_ENDPOINT_URL = "";
         loadLauraPreset(btn.getAttribute('data-load-laura'));
       });
     });
-
-    // Botón rápido para saltar al explorador del catálogo completo
-    const jumpCatalogBtn = doc.getElementById('jump-catalog-btn');
-    if (jumpCatalogBtn) {
-      jumpCatalogBtn.addEventListener('click', function () {
-        const target = doc.getElementById('catalog-explorer-section');
-        if (target) target.scrollIntoView({ behavior: 'smooth' });
-      });
-    }
 
     // Cerrar modales haciendo clic fuera o pulsando Escape
     const orderModal = doc.getElementById('order-modal');

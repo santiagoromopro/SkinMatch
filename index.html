@@ -21,6 +21,7 @@
         <a href="#inicio" class="nav-link" data-view-link="inicio">Inicio</a>
         <a href="#diagnostico" class="nav-link" data-view-link="diagnostico">Diagnóstico</a>
         <a href="#rutina" class="nav-link" data-view-link="rutina">Mi Rutina</a>
+        <a href="#catalogo" class="nav-link" data-view-link="catalogo">Catálogo</a>
         <a href="#suscripcion" class="nav-link" data-view-link="suscripcion">Evoluciona</a>
       </nav>
 
@@ -318,7 +319,7 @@
     </section>
 
     <!-- ===================================================================
-         VISTA 3: RUTINA IDEAL + SEMÁFORO + SIMULADOR + VALIDACIÓN PILOTO
+         VISTA 3: MI RUTINA (AM/PM + SEMÁFORO DE COMPATIBILIDAD + VALIDACIÓN)
          =================================================================== -->
     <section id="view-rutina" class="view" aria-labelledby="rutina-title">
       <div class="section section--compact">
@@ -327,18 +328,17 @@
 
           <div class="wizard-topbar" style="margin-bottom: 12px;">
             <div>
-              <span class="kicker kicker--accent" style="margin-bottom: 4px;">Paso 3 · Sencillez y compatibilidad</span>
+              <span class="kicker kicker--accent" style="margin-bottom: 4px;">Paso 3 · Tu pauta diaria</span>
               <h1 id="rutina-title" style="font-size: clamp(1.75rem, 3vw, 2.4rem); margin-bottom: 4px;">Tu Rutina Ideal: <em>Mañana y Noche</em></h1>
               <p class="muted" id="routine-profile-subtitle"></p>
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button type="button" class="btn btn-secondary btn-sm" id="jump-catalog-btn">Explorar catálogo (38)</button>
+              <a href="#catalogo" class="btn btn-primary btn-sm">Catálogo y compra →</a>
               <a href="#diagnostico" class="btn btn-secondary btn-sm">Editar test</a>
-              <a href="#suscripcion" class="btn btn-ghost btn-sm">Panel Evoluciona →</a>
             </div>
           </div>
 
-          <!-- Barra de ajuste rápido en vivo (cambia el pack al instante) -->
+          <!-- Barra de ajuste rápido en vivo -->
           <div id="routine-quick-bar"></div>
 
           <div class="routine-columns" id="routine-columns"></div>
@@ -348,13 +348,40 @@
             <article class="card" id="home-compat-checker"></article>
           </div>
 
-          <!-- Simulador de compra en euros -->
-          <div class="card" style="margin-top: 26px;" id="checkout-simulator"></div>
-
-          <!-- Explorador interactivo del catálogo completo (38 productos) -->
-          <section class="card" style="margin-top: 26px;" id="catalog-explorer-section" aria-label="Explorar catálogo completo de productos"></section>
+          <!-- Puente limpio hacia el apartado separado de Catálogo y Compra -->
+          <div id="routine-to-catalog-cta" style="margin-top: 24px;"></div>
 
           <div class="card card--sand" style="margin-top: 26px;" id="pilot-validation-card"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VISTA 4: CATÁLOGO Y PACK (FILTROS, SEMÁFORO DE IDONEIDAD Y COMPRA)
+         =================================================================== -->
+    <section id="view-catalogo" class="view" aria-labelledby="catalogo-title">
+      <div class="section section--compact">
+        <div class="container">
+          <div class="wizard-topbar" style="margin-bottom: 14px;">
+            <div>
+              <span class="kicker kicker--accent" style="margin-bottom: 4px;">Catálogo inteligente · 38 productos</span>
+              <h1 id="catalogo-title" style="font-size: clamp(1.75rem, 3vw, 2.4rem); margin-bottom: 4px;">Elige tus productos y <em>configura tu pack</em></h1>
+              <p class="muted" id="catalog-profile-subtitle"></p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <a href="#rutina" class="btn btn-secondary btn-sm">← Ver mi Rutina AM/PM</a>
+              <a href="#diagnostico" class="btn btn-ghost btn-sm">Editar test</a>
+            </div>
+          </div>
+
+          <!-- Barra resumen del pack actual con salto directo al simulador de compra -->
+          <div id="catalog-pack-bar"></div>
+
+          <!-- Catálogo completo con filtros visibles y veredicto honesto para TU piel -->
+          <section class="card" id="catalog-explorer-section" aria-label="Catálogo completo de productos con filtros"></section>
+
+          <!-- Simulador de compra separado de la rutina -->
+          <div class="card" style="margin-top: 28px;" id="checkout-simulator"></div>
         </div>
       </div>
     </section>
@@ -530,7 +557,8 @@
           <ul class="footer-links">
             <li><a href="#inicio">Inicio</a></li>
             <li><a href="#diagnostico">Diagnóstico en 2 min</a></li>
-            <li><a href="#rutina">Rutina ideal y compatibilidad</a></li>
+            <li><a href="#rutina">Mi Rutina AM/PM y compatibilidad</a></li>
+            <li><a href="#catalogo">Catálogo y compra del pack</a></li>
             <li><a href="#suscripcion">Panel Evoluciona (9,90 €/mes)</a></li>
           </ul>
         </div>
