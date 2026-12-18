@@ -62,7 +62,8 @@ const FORM_ENDPOINT_URL = "";
     evolutionLog: [],
     replenishedDates: {},
     replenishAlerts: {},
-    activeScenario: 'base'
+    activeScenario: 'base',
+    homeShelfSkin: 'mixta'
   };
 
   // ==========================================================================
@@ -256,7 +257,9 @@ const FORM_ENDPOINT_URL = "";
     }
 
     // Renderizado específico de cada vista
-    if (viewName === 'diagnostico') {
+    if (viewName === 'inicio') {
+      renderHomeShelf();
+    } else if (viewName === 'diagnostico') {
       renderDiagnosticView();
     } else if (viewName === 'rutina') {
       renderRoutineView();
@@ -269,6 +272,115 @@ const FORM_ENDPOINT_URL = "";
     if (global.location.hash !== '#como-funciona') {
       global.scrollTo({ top: 0, behavior: 'smooth' });
     }
+  }
+
+  // ==========================================================================
+  // VISTA 1: ESTANTERÍA INTERACTIVA KYLIE × RHODE POR TIPO DE PIEL
+  // ==========================================================================
+  const SHELF_PRESETS = {
+    mixta: {
+      label: 'Piel mixta',
+      answers: { skinType: 'mixta', concerns: ['imperfecciones', 'sensibilidad'], habits: ['estres', 'clima_seco'], dailySpf: 'no', routineLevel: 'completa', preferences: ['sin_perfume'], budget: '55' }
+    },
+    sensible: {
+      label: 'Piel sensible',
+      answers: { skinType: 'sensible', concerns: ['sensibilidad', 'deshidratacion'], habits: ['clima_seco'], dailySpf: 'si', routineLevel: 'completa', preferences: ['sin_perfume'], budget: '55' }
+    },
+    grasa: {
+      label: 'Piel grasa',
+      answers: { skinType: 'grasa', concerns: ['brillos', 'imperfecciones'], habits: ['clima_humedo'], dailySpf: 'no', routineLevel: 'completa', preferences: ['sin_perfume'], budget: '55' }
+    },
+    seca: {
+      label: 'Piel seca',
+      answers: { skinType: 'seca', concerns: ['deshidratacion', 'lineas'], habits: ['clima_seco'], dailySpf: 'si', routineLevel: 'completa', preferences: ['sin_perfume'], budget: '55' }
+    },
+    normal: {
+      label: 'Piel normal',
+      answers: { skinType: 'normal', concerns: ['manchas', 'lineas'], habits: ['estres'], dailySpf: 'si', routineLevel: 'completa', preferences: ['sin_perfume'], budget: '55' }
+    }
+  };
+
+  function renderHomeShelf() {
+    const gridEl = doc.getElementById('home-shelf-grid');
+    const summaryEl = doc.getElementById('home-shelf-summary');
+    const filtersEl = doc.getElementById('home-shelf-filters');
+    if (!gridEl || !summaryEl) return;
+
+    const skinKey = SHELF_PRESETS[state.homeShelfSkin] ? state.homeShelfSkin : 'mixta';
+    const preset = SHELF_PRESETS[skinKey];
+    const previewRoutine = SkinMatch.generateRoutine(preset.answers);
+
+    if (filtersEl) {
+      filtersEl.querySelectorAll('[data-shelf-skin]').forEach(function (btn) {
+        btn.classList.toggle('is-active', btn.getAttribute('data-shelf-skin') === skinKey);
+      });
+    }
+
+    gridEl.innerHTML = previewRoutine.packProducts
+      .map(function (p, idx) {
+        return (
+          '<article class="kylie-card">' +
+            '<div class="kylie-tile">' +
+              '<img src="' + escapeHtml(p.image) + '" alt="' + escapeHtml(p.name) + '" loading="lazy">' +
+              '<div class="kylie-badges">' +
+                '<span class="kylie-badge">0' + (idx + 1) + ' · ' + escapeHtml(p.categoryLabel) + '</span>' +
+              '</div>' +
+              '<button type="button" class="kylie-quick-btn" data-shelf-try="' + skinKey + '">Ver en mi rutina →</button>' +
+            '</div>' +
+            '<div>' +
+              '<div class="kylie-info-top">' +
+                '<strong>' + escapeHtml(p.name) + '</strong>' +
+                '<span class="kylie-price">' + SkinMatch.formatEuro(p.price) + '</span>' +
+              '</div>' +
+              '<div class="kylie-brand-line">' + escapeHtml(p.brand) + ' · ' + escapeHtml(p.size) + '</div>' +
+              '<div class="kylie-dots">' +
+                p.activeLabels.slice(0, 2).map(function (lbl) {
+                  return '<span class="kylie-dot-tag">' + escapeHtml(lbl) + '</span>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+          '</article>'
+        );
+      })
+      .join('');
+
+    summaryEl.innerHTML =
+      '<div>' +
+        '<strong style="display:block; color:var(--ink); font-size:0.95rem;">' +
+          'Pack sugerido · ' + escapeHtml(preset.label) + ' (' + previewRoutine.packProducts.length + ' pasos)' +
+        '</strong>' +
+        '<span class="muted">Total orientativo: <strong style="color:var(--ink);">' + SkinMatch.formatEuro(previewRoutine.packTotal) + '</strong> · Semáforo de compatibilidad: <strong style="color:var(--status-green);">0 conflictos</strong></span>' +
+      '</div>' +
+      '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
+        '<button type="button" class="btn btn-secondary btn-sm" data-shelf-try="' + skinKey + '">Abrir esta rutina</button>' +
+        '<a href="#diagnostico" class="btn btn-primary btn-sm">Personalizar en 2 min</a>' +
+      '</div>';
+
+    const bindTry = function (btn) {
+      btn.addEventListener('click', function () {
+        const key = btn.getAttribute('data-shelf-try');
+        const chosen = SHELF_PRESETS[key];
+        if (!chosen) return;
+        state.answers = Object.assign({}, chosen.answers, {
+          name: chosen.label + ' (vista rápida)',
+          concerns: chosen.answers.concerns.slice(),
+          habits: chosen.answers.habits.slice(),
+          preferences: chosen.answers.preferences.slice(),
+          photoDataUrl: null,
+          photoAnalysis: null,
+          isPreset: false
+        });
+        state.hasCompletedQuiz = true;
+        state.wizardStep = 'result';
+        saveAnswersToStorage();
+        ensureRoutineReady();
+        navigateTo('rutina');
+        showToast('Rutina orientativa para ' + chosen.label.toLowerCase() + ' cargada.');
+      });
+    };
+
+    gridEl.querySelectorAll('[data-shelf-try]').forEach(bindTry);
+    summaryEl.querySelectorAll('[data-shelf-try]').forEach(bindTry);
   }
 
   // ==========================================================================
@@ -1607,9 +1719,9 @@ const FORM_ENDPOINT_URL = "";
     if (!el) return;
 
     const bars = [
-      { label: 'Año 1', value: 175000, display: '175.000 €', color: '#8CA496' },
-      { label: 'Año 2', value: 420000, display: '420.000 €', color: '#4E6B5C' },
-      { label: 'Año 3', value: 850000, display: '850.000 €', color: '#C4785B' }
+      { label: 'Año 1', value: 175000, display: '175.000 €', color: '#A9A299' },
+      { label: 'Año 2', value: 420000, display: '420.000 €', color: '#445E50' },
+      { label: 'Año 3', value: 850000, display: '850.000 €', color: '#9F5A52' }
     ];
     const maxVal = 900000;
     const width = 460;
@@ -1733,6 +1845,14 @@ const FORM_ENDPOINT_URL = "";
       if (e.key === 'Escape' && modal && modal.classList.contains('is-open')) {
         modal.classList.remove('is-open');
       }
+    });
+
+    // Filtros interactivos de la estantería de portada (Kylie × Rhode)
+    doc.querySelectorAll('[data-shelf-skin]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.homeShelfSkin = btn.getAttribute('data-shelf-skin');
+        renderHomeShelf();
+      });
     });
 
     // Escuchar cambios de hash para navegación SPA
